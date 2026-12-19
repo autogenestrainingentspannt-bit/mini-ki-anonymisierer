@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini-KI-Anonymisierer</title>
+<meta name="theme-color" content="#1f2a44">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f9,#12161f);--card:light-dark(#fff,#1b2130);--ink:light-dark(#1b1f27,#e8ebf1);--mute:light-dark(#5d6573,#9aa3b2);--line:light-dark(#dde1e8,#2c3446);--acc:#3d5afe;--head:#1f2a44;
+--PERSON:#e5484d;--FIRMA:#3d7be0;--ORT:#2f9e6b;--ADRESSE:#c27c0e;--KONTAKT:#8e4ec6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header{background:var(--head);color:#fff;padding:14px 16px}
+h1{margin:0;font-size:22px;line-height:1.1}
+header p{margin:4px 0 0;color:#c5cce0;font-size:14px}
+main{max-width:760px;margin:0 auto;padding:12px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 8px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button:disabled{opacity:.45}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+textarea{width:100%;min-height:140px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);resize:vertical}
+input,select{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.mute{color:var(--mute);font-size:14px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mini-KI-Anonymisierer</h1>
+  <p>Lebenslauf-Stationen anonymisieren. Läuft nur auf diesem Gerät.</p>
+</header>
+<main>
+
+<style>
+#ki{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+#kiText b{display:block}
+</style>
+<section id="kiBox">
+  <div id="ki">
+    <div id="kiText"><b>KI: nicht geladen</b><span class="mute">Einmalig ca. 170 MB laden, am besten im WLAN. Danach offline. Ohne KI arbeiten nur die festen Regeln.</span></div>
+    <button id="kiLoad" class="main">KI laden</button>
+  </div>
+  <div class="bar" id="kiBar" hidden><i></i></div>
+</section>
+
+<section id="s1">
+  <h2>1. Station einfügen</h2>
+  <textarea id="inp" placeholder="z. B. 03/2019 – 08/2022 Lagerist, Firma, Ort …"></textarea>
+  <div class="row">
+    <button id="check" class="main">Prüfen</button>
+    <button id="demo">Beispiel laden</button>
+    <span class="mute" id="demoNote"></span>
+  </div>
+</section>
+
+<style>
+#preview{white-space:pre-wrap;line-height:1.9;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+mark{background:color-mix(in srgb,var(--c) 22%,transparent);color:inherit;border-bottom:2px solid var(--c);border-radius:3px;padding:1px 2px;cursor:pointer}
+mark.low{border-bottom-style:dashed}
+#finds{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+#finds li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px}
+#finds li.flash{background:color-mix(in srgb,var(--c) 15%,transparent)}
+#finds .t{font-weight:600;overflow-wrap:anywhere}
+#finds .w{grid-column:1/-1;font-size:13px;color:var(--mute)}
+#finds .ctl{display:flex;gap:6px}
+#finds select{min-height:40px;font-size:14px}
+#finds button{min-height:40px;padding:0 12px}
+#add input{flex:1 1 180px}
+</style>
+<section id="s2" hidden>
+  <h2>2. Funde prüfen</h2>
+  <p class="mute" id="s2note">Tippe auf eine Markierung. Typ ändern oder Fund entfernen. Fehlt etwas? Unten hinzufügen.</p>
+  <div id="preview"></div>
+  <ul id="finds"></ul>
+  <div class="row" id="add">
+    <input id="addTxt" placeholder="Übersehenes Wort, z. B. Müller">
+    <select id="addType"></select>
+    <button id="addBtn">Hinzufügen</button>
+  </div>
+  <p class="mute" id="addMsg"></p>
+  <div class="row"><button id="go" class="main">Anonymisieren</button></div>
+</section>
+
+<style>
+#out{white-space:pre-wrap;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow-wrap:anywhere}
+</style>
+<section id="s3" hidden>
+  <h2>3. Ergebnis</h2>
+  <div id="out"></div>
+  <div class="row">
+    <button id="copy" class="main">Kopieren</button>
+    <button id="next">Nächste Station</button>
+    <button id="reset">Neuer Lebenslauf</button>
+  </div>
+  <p class="mute" id="copyMsg"></p>
+</section>
+
+<style>
+details{margin-top:4px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+#tokens{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tok{border:1px solid var(--line);border-radius:8px;padding:3px 7px;font-size:13px;line-height:1.3}
+.tok small{display:block;color:var(--mute);font-size:13px}
+.tok.e{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+</style>
+<section>
+  <details id="einblick">
+    <summary>Einblick: So hat die KI gelesen</summary>
+    <p class="mute">Das Modell zerlegt den Text in Wortstücke (Token). Für jedes Stück schätzt es: Person, Firma, Ort oder nichts. Die Zahl ist seine Sicherheit. „B-“ heißt Anfang eines Namens, „I-“ heißt Fortsetzung. Stücke mit ## gehören zum Wort davor.</p>
+    <div id="tokens"><span class="mute">Noch nichts geprüft.</span></div>
+  </details>
+  <details>
+    <summary>Zuordnung in diesem Lebenslauf</summary>
+    <p class="mute">Nur im Arbeitsspeicher. Weg bei „Neuer Lebenslauf“ oder beim Schließen.</p>
+    <table><thead><tr><th>Platzhalter</th><th>Original</th></tr></thead><tbody id="map"><tr><td colspan="2" class="mute">Leer</td></tr></tbody></table>
+  </details>
+  <details>
+    <summary>So funktioniert es</summary>
+    <p class="mute">1. Feste Regeln finden Telefon, E-Mail, Links, IBAN, Geburtsdatum, Straße, PLZ + Ort, „Herr/Frau + Name“ und Firmen mit Rechtsform.<br>2. Das KI-Modell (BERT, mehrsprachig) findet Personen, Firmen und Orte, auch ohne Rechtsform.<br>3. Begriffe aus früheren Stationen werden wiedererkannt.<br>4. Du prüfst. Erst dann wird ersetzt. Gleiche Begriffe bekommen den gleichen Platzhalter.<br>Kein Text verlässt das Gerät. Das Modell wird nur einmal heruntergeladen.</p>
+  </details>
+</section>
+
+</main>
+<script>
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
